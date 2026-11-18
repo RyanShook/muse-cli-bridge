@@ -15,7 +15,7 @@ These harnesses were tested live against the bridge in November 2026, unmodified
 
 Aider is listed separately because it is a pair-programming editor, not an autonomous tool-loop harness: it reasons over the files you add to the chat plus its repo map, and cannot search a directory on its own. Its direct attach and launcher were proven the same way (plain replies and ask-mode inspection over added files). Being ranked below the tool-loop harnesses is a fit judgement, not an incompatibility.
 
-The built-in terminal REPL (`muse-cli-bridge-repl`) also ships in this repo and shares the same Muse thread as the shim.
+All four attach through the shim, and all shim clients share the same single Muse thread.
 
 ## Should work, not tested here
 

@@ -58,17 +58,16 @@ parameter through this transport. When the newest user message is an
 `/effort status` reports the current level), the shim stores the level
 in ~/.local/state/muse-cli-bridge/effort.json, answers LOCALLY (no agent
 turn, no chat traffic), and appends the level's text to the end of
-every send until changed. Default: no append. muse-cli-bridge-repl writes
-the same effort.json with its own local /effort command.
+every send until changed. Default: no append.
 What the shim cannot do: the Muse runtime wraps every side-chat turn in
 its own standing context (memory, goals, instructions) on the VM side;
 no client payload change can strip that, and none is claimed to.
 
 Thread mapping: ONE persistent muse-cli thread for the WHOLE TERMINAL
-STACK, shared by every client of this shim AND by muse-cli-bridge itself. Its id
-lives in the single shared store, ~/.local/state/muse-cli-bridge/thread.json,
-which muse-cli-bridge reads and writes too; whichever harness resolves the thread
-first wins, and the other adopts the same id. The thread's title is
+STACK, shared by every client of this shim. Its id
+lives in the single shared store, ~/.local/state/muse-cli-bridge/thread.json;
+whichever client resolves the thread first wins, and later clients adopt
+the same id. The thread's title is
 "Terminal (muse-cli-bridge)". (The shim's old private store, shim-thread.json,
 is retired: it is deleted on first resolution and never consulted again.
 Before that, two harnesses each owning a thread is why users kept seeing
@@ -83,8 +82,8 @@ before the first send, verify the stored dedicated thread still exists
 it is missing, deleted, or its send fails as not-found, create exactly one
 new thread with the standard title, persist its id to the shared store,
 resend the context/protocol packet, and continue. If the shared store was
-meanwhile updated by muse-cli-bridge to a different live thread, adopt that one
-instead of creating. Never create a second thread while a live stored one
+meanwhile updated (by another client of this shim) to a different live
+thread, adopt that one instead of creating. Never create a second thread while a live stored one
 exists, and never fail a run because the thread was deleted.
 
 History handling: clients resend their full local history on every request.

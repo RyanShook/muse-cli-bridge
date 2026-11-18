@@ -8,14 +8,14 @@ A model API is a pipe to a model: stateless, no memory of you, no tools unless y
 
 ## The stack
 
-1. **Harness** (OpenCode, Goose, Pi, Aider, or the built-in REPL) runs locally and owns the tools: shell, files, editors, executed on your computer under the harness's (or the REPL's) permission gates. It thinks it is talking to an OpenAI-compatible model endpoint.
+1. **Harness** (OpenCode, Goose, Pi, or Aider) runs locally and owns the tools: shell, files, editors, executed on your computer under the harness's permission gates. It thinks it is talking to an OpenAI-compatible model endpoint.
 2. **muse-shim** (`harness/muse_shim.py`) is a standard-library Python HTTP server on `127.0.0.1:8787` exposing `GET /v1/models` and `POST /v1/chat/completions` for the single model `muse-personal`.
 3. **muse-cli** is the transport: the shim runs `muse-cli send --wait --thread <id>` for non-streaming turns, and `harness/muse_stream.py` (which imports the muse_cli package) for streaming turns.
 4. **Your personal Muse agent** receives the turn as a message in one persistent side chat on muse.ai and replies in that chat.
 
 ## One thread for the whole terminal stack
 
-All shim clients and the REPL share a single Muse side chat. Its id lives in `~/.local/state/muse-cli-bridge/thread.json`. Rules:
+All shim clients share a single Muse side chat. Its id lives in `~/.local/state/muse-cli-bridge/thread.json`. Rules:
 
 - On startup and before the first send, the stored thread is verified (`muse-cli threads`, plus a history probe so archived threads count as existing).
 - If it is provably gone, exactly one new thread is created, its id saved, the protocol/context packet re-sent, and the turn continues. The bridge never fails a run because the thread was deleted, and never creates a second thread while a live stored one exists.

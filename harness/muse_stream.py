@@ -35,8 +35,8 @@ like `send --wait` does. Exit codes: 0 final, 2 auth/import,
 3 gateway, 4 timeout.
 
 Must run under the muse-cli pipx venv python (the only interpreter with
-the muse_cli package + its deps); the consumers (muse_shim.py,
-muse_mac.py) discover it by resolving the muse-cli symlink. Stdlib +
+the muse_cli package + its deps); its consumer (muse_shim.py)
+discovers it by resolving the muse-cli symlink. Stdlib +
 muse_cli only. Never reads or prints cookie values: auth is entirely
 inside muse_cli's connect(), as with the CLI itself.
 """

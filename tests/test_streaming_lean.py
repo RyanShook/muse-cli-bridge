@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for streaming (muse_stream.py + shim SSE + muse-cli-bridge printing)
+"""Tests for streaming (muse_stream.py + shim SSE)
 and the lean payload levers (compact prime, system-prompt strip, lean
 turn fast path, local title calls). Stdlib unittest, no network beyond
 localhost, no muse-cli: the stream helper is stubbed via MUSE_STREAM_CMD
@@ -22,7 +22,6 @@ def _load(name, relpath):
     return mod
 
 shim = _load("muse_shim", "harness/muse_shim.py")
-mmac = _load("muse_mac", "harness/muse_mac.py")
 mstream = _load("muse_stream", "harness/muse_stream.py")
 
 STUB = os.path.join(REPO, "tests", "stub_stream_helper.py")
@@ -269,156 +268,6 @@ class TestStreamHelperLogic(unittest.TestCase):
         self.assertEqual(mstream.transcript_text({}), "")
         self.assertEqual(mstream.transcript_text({"transcript": {"messages": []}}), "")
 
-class TestStreamPrinter(unittest.TestCase):
-    def test_tool_reply_never_printed(self):
-        out = io.StringIO()
-        p = mmac.StreamPrinter(out=out)
-        final = '```muse-tool {"tool": "bash", "args": {"cmd": "ls"}} ```'
-        for piece in ['```muse', '-tool {"tool": "bash", ', '"args": {"cmd": "ls"}} ```']:
-            p.feed(piece)
-        self.assertEqual(out.getvalue(), "")
-        action, whole = p.finish(final)
-        self.assertEqual((action, whole), ("print", final))
-
-    def test_text_streams_and_completes(self):
-        out = io.StringIO()
-        p = mmac.StreamPrinter(out=out)
-        final = "Hello brave new world, this is a longer reply."
-        for piece in ["Hello ", "brave new ", "world, this is a longer reply."]:
-            p.feed(piece)
-        action, _whole = p.finish(final)
-        self.assertEqual(action, "streamed")
-        self.assertEqual(out.getvalue(), final + "\n")
-
-    def test_short_text(self):
-        out = io.StringIO()
-        p = mmac.StreamPrinter(out=out)
-        p.feed("Hi")
-        action, _ = p.finish("Hi")
-        self.assertEqual(action, "streamed")
-        self.assertEqual(out.getvalue(), "Hi\n")
-
-    def test_code_fence_is_text(self):
-        out = io.StringIO()
-        p = mmac.StreamPrinter(out=out)
-        final = "```python\nprint(1)\n```"
-        for piece in ["``", "`python\nprint(1)\n```"]:
-            p.feed(piece)
-        action, _ = p.finish(final)
-        self.assertEqual(action, "streamed")
-        self.assertEqual(out.getvalue(), final + "\n")
-
-class TestMacSendStream(unittest.TestCase):
-    def _transport(self):
-        orig = mmac.find_muse_cli
-        mmac.find_muse_cli = lambda: sys.executable
-        try:
-            t = mmac.Transport(wait=30, log=lambda o: None)
-        finally:
-            mmac.find_muse_cli = orig
-        t.current = "tid-test"
-        return t
-
-    def setUp(self):
-        os.environ["MUSE_STREAM_CMD"] = STUB_CMD
-        os.environ["STUB_MODE"] = "text"
-        os.environ.pop("STUB_COUNTER", None)
-
-    def test_send_stream_assembles(self):
-        t = self._transport()
-        deltas = []
-        final = t.send_stream("hi", on_delta=deltas.append)
-        self.assertEqual(final, "Hello brave new world")
-        self.assertEqual("".join(deltas), final)
-
-    def test_send_stream_recreates_dead_thread(self):
-        counter = os.path.join(_TMPHOME, "mac_stub_counter")
-        os.environ["STUB_MODE"] = "notfound_then_ok"
-        os.environ["STUB_COUNTER"] = counter
-        t = self._transport()
-        calls = []
-        def fake_recreate(dead, reason):
-            calls.append(dead)
-            t.current = "tid-2"
-            return "tid-2"
-        t._recreate_thread = fake_recreate
-        final = t.send_stream("hi", on_delta=lambda c: None)
-        self.assertEqual(final, "Hello brave new world")
-        self.assertEqual(calls, ["tid-test"])
-
-class TestOneThreadStore(unittest.TestCase):
-    """ONE THREAD consolidation (docs/how-it-works.md): muse-cli-bridge has exactly
-    one thread record, the shared store thread.json that muse-shim uses
-    too. The retired per-directory records (threads-by-dir.json) are
-    deleted on sight and never consulted; before v1.7 they minted a
-    fresh side chat per stale directory (docs/how-it-works.md)."""
-
-    def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix="muse-threads-")
-        self._orig = (mmac.THREAD_FILE, mmac.LEGACY_THREADS_BY_DIR_FILE)
-        mmac.THREAD_FILE = pathlib.Path(self.tmp) / "thread.json"
-        mmac.LEGACY_THREADS_BY_DIR_FILE = pathlib.Path(self.tmp) / "threads-by-dir.json"
-
-    def tearDown(self):
-        mmac.THREAD_FILE, mmac.LEGACY_THREADS_BY_DIR_FILE = self._orig
-
-    def _transport(self, project_dir="/proj"):
-        t = mmac.Transport(wait=30, dry_run=True, log=lambda o: None,
-                           project_dir=project_dir)
-        t.dry_run = False  # persist paths run; network seams stubbed below
-        return t
-
-    def _write_store(self, tid):
-        mmac.THREAD_FILE.write_text(json.dumps({"thread_id": tid,
-                                                "title": "Terminal (muse-cli-bridge)"}))
-
-    def _write_legacy(self):
-        mmac.LEGACY_THREADS_BY_DIR_FILE.write_text(json.dumps(
-            {"/proj": {"thread_id": "bydir-live", "title": "x"}}))
-
-    def _no_start(self, title):
-        raise AssertionError("must not create a thread while a live stored one exists")
-
-    def test_bydir_ignored_shared_store_wins(self):
-        self._write_store("live")
-        self._write_legacy()
-        t = self._transport()
-        t._thread_exists = lambda tid: tid == "live"
-        t.start_thread = self._no_start
-        self.assertEqual(t.ensure_thread(), "live")
-        self.assertFalse(mmac.LEGACY_THREADS_BY_DIR_FILE.exists())  # retired on sight
-
-    def test_dead_stored_recreates_once(self):
-        self._write_store("dead")
-        self._write_legacy()
-        t = self._transport()
-        t._thread_exists = lambda tid: False
-        starts = []
-        t.start_thread = lambda title: (starts.append(title), "fresh")[1]
-        self.assertEqual(t.ensure_thread(), "fresh")
-        self.assertEqual(len(starts), 1)  # exactly one recreation
-        self.assertEqual(json.loads(mmac.THREAD_FILE.read_text())["thread_id"], "fresh")
-        self.assertFalse(mmac.LEGACY_THREADS_BY_DIR_FILE.exists())
-
-    def test_no_stored_creates_once_and_persists(self):
-        t = self._transport()
-        starts = []
-        t.start_thread = lambda title: (starts.append(title), "fresh")[1]
-        self.assertEqual(t.ensure_thread(), "fresh")
-        self.assertEqual(len(starts), 1)
-        self.assertEqual(json.loads(mmac.THREAD_FILE.read_text())["thread_id"], "fresh")
-
-    def test_recreate_adopts_store_updated_by_shim(self):
-        # Our send died on "dead", but the shared store meanwhile names
-        # a live replacement (the shim recreated first): adopt, never
-        # create a second thread.
-        self._write_store("shim-live")
-        t = self._transport()
-        t._thread_exists = lambda tid: tid == "shim-live"
-        t.start_thread = self._no_start
-        self.assertEqual(t._recreate_thread("dead", "send_not_found"), "shim-live")
-        self.assertEqual(t.current, "shim-live")
-
 class TestShimSharedStore(unittest.TestCase):
     """The shim resolves the SAME shared store (thread.json) as
     muse-cli-bridge, retires its old private shim-thread.json, and adopts a
@@ -458,7 +307,7 @@ class TestShimSharedStore(unittest.TestCase):
         self.assertEqual(shim.ensure_thread(), "fresh-1")
         self.assertEqual(json.loads(shim.THREAD_FILE.read_text())["thread_id"], "fresh-1")
 
-    def test_recreate_adopts_store_updated_by_muse_mac(self):
+    def test_recreate_adopts_store_updated_by_other_writer(self):
         shim._thread_id, shim._thread_loaded = "dead", True
         shim.THREAD_FILE.write_text(json.dumps({"thread_id": "other-live"}))
         shim._thread_exists = lambda tid: tid == "other-live"
@@ -546,38 +395,6 @@ class TestToolResultCap(unittest.TestCase):
         out = shim.render_message({"role": "tool", "tool_call_id": "c1", "content": "short"})
         self.assertIn("short", out)
         self.assertNotIn("truncated", out)
-
-class TestMacEffortAndPacket(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix="muse-cli-bridge-effort-")
-        self._orig = mmac.EFFORT_FILE
-        mmac.EFFORT_FILE = pathlib.Path(self.tmp) / "effort.json"
-
-    def tearDown(self):
-        mmac.EFFORT_FILE = self._orig
-
-    def test_repl_effort_command(self):
-        self.assertIn("off", mmac.handle_effort_command(""))
-        self.assertIn("set to max", mmac.handle_effort_command("max"))
-        self.assertEqual(mmac.load_effort(), "max")
-        self.assertEqual(mmac.effort_append_text(), mmac.EFFORT_APPENDS["max"])
-        self.assertIn("low, medium, high, max", mmac.handle_effort_command("huge"))
-        self.assertEqual(mmac.load_effort(), "max")
-
-    def test_effort_texts_match_shim(self):
-        # The repl and the shim must append byte-identical texts.
-        self.assertEqual(mmac.EFFORT_APPENDS, shim.EFFORT_APPENDS)
-
-    def test_packet_is_lean(self):
-        inv = {"hostname": "mac.lan", "os": "ProductName: macOS", "arch": "arm64",
-               "tools_on_path": {"python3": "/usr/bin/python3"}, "disk_root": "big"}
-        pkt = mmac.context_packet(inv, [], "approve", "/proj")
-        self.assertIn("mac.lan", pkt)
-        self.assertIn("/proj", pkt)
-        self.assertNotIn("tools_on_path", pkt)
-        self.assertNotIn("Mac inventory", pkt)
-        self.assertIn("tersely", pkt)
-        self.assertLess(len(pkt), 1600)
 
 if __name__ == "__main__":
     unittest.main()

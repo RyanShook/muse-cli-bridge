@@ -3,13 +3,12 @@
 #
 # Copies the bridge code to ~/.local/share/muse-cli-bridge and the
 # launchers to ~/.local/bin:
-#   muse-cli-bridge        dispatcher (default: OpenCode; also auth/repl/shim)
+#   muse-cli-bridge        dispatcher (default: OpenCode; also auth/shim)
 #   muse-shim              the OpenAI-compatible shim, foreground
 #   opencode-muse          OpenCode wired to Muse through the shim
 #   goose-muse             Goose wired to Muse through the shim
 #   pi-muse                Pi wired to Muse through the shim
 #   aider-muse             Aider wired to Muse through the shim
-#   muse-cli-bridge-repl   the bespoke terminal REPL
 #
 # It does NOT install muse-cli and does NOT touch any login or cookie.
 # Do that first (README, "Install"): install muse-cli, log in at muse.ai
@@ -22,7 +21,7 @@ STATE="$HOME/.local/state/muse-cli-bridge"
 
 mkdir -p "$SHARE" "$BIN" "$STATE"
 cp "$SRC/harness/muse_shim.py" "$SRC/harness/muse_stream.py" \
-   "$SRC/harness/muse_mac.py" "$SRC/harness/config.example.json" "$SHARE/"
+   "$SRC/harness/muse_auth.py" "$SHARE/"
 
 for pair in \
   "muse-cli-bridge.sh:muse-cli-bridge" \
@@ -30,14 +29,13 @@ for pair in \
   "opencode-muse.sh:opencode-muse" \
   "goose-muse.sh:goose-muse" \
   "pi-muse.sh:pi-muse" \
-  "aider-muse.sh:aider-muse" \
-  "muse-cli-bridge-repl.sh:muse-cli-bridge-repl"
+  "aider-muse.sh:aider-muse"
 do
   src="${pair%%:*}"; dst="${pair##*:}"
   cp "$SRC/harness/$src" "$BIN/$dst"
   chmod +x "$BIN/$dst"
 done
-chmod +x "$SHARE/muse_shim.py" "$SHARE/muse_stream.py" "$SHARE/muse_mac.py"
+chmod +x "$SHARE/muse_shim.py" "$SHARE/muse_stream.py" "$SHARE/muse_auth.py"
 
 echo "Installed muse-cli-bridge code to $SHARE"
 echo "Installed launchers to $BIN (make sure $BIN is on your PATH)"

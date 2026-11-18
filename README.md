@@ -4,9 +4,9 @@
 >
 > This is **not an official Muse API and not an official Muse CLI**. It depends on unofficial, reverse-engineered, unversioned internal interfaces of muse.ai that may break at any time. Latency is chat-paced, not API-paced.
 
-**muse-cli-bridge brings your personal Muse agent, your Muse assistant from muse.ai, into your CLI, with its memory and context, and gives it hands on your own computer.** This is not plugging a raw model into your terminal. The same personal Muse agent you talk to at muse.ai does the thinking, in a real Muse thread, and a local harness (OpenCode, Goose, Pi, Aider, or the built-in terminal REPL) gives that agent tools on your own machine: shell commands, file read/write/edit, search, and process and system info, executed locally under your permission gates. Your Muse personal assistant, in the terminal, able to actually do the work, not just chat about it.
+**muse-cli-bridge brings your personal Muse agent, your Muse assistant from muse.ai, into your CLI, with its memory and context, and gives it hands on your own computer.** This is not plugging a raw model into your terminal. The same personal Muse agent you talk to at muse.ai does the thinking, in a real Muse thread, and a local harness (OpenCode, Goose, Pi, or Aider) gives that agent tools on your own machine: shell commands, file read/write/edit, search, and process and system info, executed locally under your permission gates. Your Muse personal assistant, in the terminal, able to actually do the work, not just chat about it.
 
-Under the hood it is a localhost OpenAI-compatible API shim, bridge, and gateway built on [muse-cli](https://github.com/nikships/muse-cli): any terminal CLI, coding agent, or AI harness that accepts a custom OpenAI-compatible base URL can point at `http://127.0.0.1:8787/v1`, choose the model `muse-personal`, and reach your agent through it. Streaming, tool calls, and ready-made launchers for OpenCode, Goose, Pi, and Aider are included, plus a bespoke terminal REPL.
+Under the hood it is a localhost OpenAI-compatible API shim, bridge, and gateway built on [muse-cli](https://github.com/nikships/muse-cli): any terminal CLI, coding agent, or AI harness that accepts a custom OpenAI-compatible base URL can point at `http://127.0.0.1:8787/v1`, choose the model `muse-personal`, and reach your agent through it. Streaming, tool calls, and ready-made launchers for OpenCode, Goose, Pi, and Aider are included.
 
 Author and maintainer: **RyanShook**. License: MIT. Credits: see [CREDITS.md](CREDITS.md) and [NOTICE](NOTICE).
 
@@ -40,7 +40,7 @@ Because the replies come from your own agent, it brings what it brings to any of
 
 ### Computer use: hands on your own computer, under your control
 
-The harness runs on your own computer and lends the agent its tools. When your Muse agent wants to act, it calls a tool; the harness runs that tool locally: shell commands, reading, writing and editing files, searching a codebase, checking processes and system info. This is Muse with shell and file access, Muse computer use in the practical sense: full local tool access on your own computer, under your control. The built-in REPL gates every sensitive call behind permission modes (`readonly`, `approve`, `yolo`), and each external harness applies its own tool-approval settings. It is not Meta's official computer-use product, and nothing runs anywhere but your machine.
+The harness runs on your own computer and lends the agent its tools. When your Muse agent wants to act, it calls a tool; the harness runs that tool locally: shell commands, reading, writing and editing files, searching a codebase, checking processes and system info. This is Muse with shell and file access, Muse computer use in the practical sense: full local tool access on your own computer, under your control. Each harness applies its own tool-approval settings, so sensitive calls stay behind the permission gates you configure in the harness you choose. It is not Meta's official computer-use product, and nothing runs anywhere but your machine.
 
 |  | Raw model API | muse-cli alone | muse-cli-bridge + a harness |
 |---|---|---|---|
@@ -55,7 +55,7 @@ The harness runs on your own computer and lends the agent its tools. When your M
 
 The basic flow, in five steps:
 
-1. **You work in a harness on your computer** (OpenCode, Goose, Pi, Aider, or the built-in REPL). The harness is configured to talk to an OpenAI-compatible model endpoint at `http://127.0.0.1:8787/v1`, model `muse-personal`, the way it would talk to any model provider.
+1. **You work in a harness on your computer** (OpenCode, Goose, Pi, or Aider). The harness is configured to talk to an OpenAI-compatible model endpoint at `http://127.0.0.1:8787/v1`, model `muse-personal`, the way it would talk to any model provider.
 2. **The bridge receives the request.** muse-cli-bridge (the shim) is a small local server on that address. It translates the harness's request into the bridge protocol and works out what is new in the conversation.
 3. **Your personal Muse agent replies.** The bridge sends the turn through muse-cli into a real, persistent Muse thread, where your own Muse agent, with its memory and context, reads it and answers.
 4. **The reply streams back.** Text streams token by token through the bridge to your harness, like a normal model response.
@@ -65,7 +65,7 @@ The basic flow, in five steps:
   Your computer                                      muse.ai
  ┌────────────────────────────┐
  │ OpenCode / Goose / Pi /    │
- │ Aider / built-in REPL      │
+│ Aider                      │
  │ (local tools: shell,       │
  │  files, search, processes) │
  └──────┬──────────────▲──────┘
@@ -92,7 +92,6 @@ The bridge was tested end to end in live trials (November 2026) with the harness
 | Pi | 0.73.1 | Direct, custom provider in `models.json` | `pi-muse` | [docs/pi.md](docs/pi.md) |
 | Goose | 1.59.0 | Direct, OpenAI provider via environment | `goose-muse` | [docs/goose.md](docs/goose.md) |
 | Aider | 0.86.2 | Direct, LiteLLM OpenAI-compatible route via environment | `aider-muse` | [docs/aider.md](docs/aider.md) |
-| Terminal REPL (built in) | this repo | Prompt-mediated tool loop over muse-cli | `muse-cli-bridge-repl` | [docs/repl.md](docs/repl.md) |
 
 Trial ranking as a daily driver was OpenCode first, Pi second, Goose third. Aider also attached directly and its launcher was proven; it is a pair-programming editor rather than an autonomous tool-loop harness, so it works within that class (you add the files; it does not search a directory on its own).
 
@@ -111,10 +110,6 @@ Run `pi-muse`. The launcher auto-starts the shim and writes an isolated Pi `mode
 ### Use Muse with Aider
 
 Run `aider-muse your-files.py`. The launcher auto-starts the shim and exports LiteLLM's OpenAI-compatible route (`OPENAI_API_BASE=http://127.0.0.1:8787/v1`, dummy key, model `openai/muse-personal`), with analytics and auto-commits off. Full steps: [docs/aider.md](docs/aider.md).
-
-### Use Muse in your terminal (built-in REPL)
-
-Run `muse-cli-bridge-repl` for the bespoke terminal harness: it samples your machine context (host, OS, working directory, git state), opens one persistent Muse side chat, and gives the agent a gated local tool loop (bash, read/write/edit files, glob, grep, sysinfo) with permission modes `readonly`, `approve`, and `yolo`. Full steps: [docs/repl.md](docs/repl.md).
 
 ### Other OpenAI-compatible clients: should work, not tested here
 
@@ -147,7 +142,7 @@ More detail: [docs/how-it-works.md](docs/how-it-works.md).
   # or
   pipx install muse-cli==0.3.14
   ```
-- **One harness**: [OpenCode](https://github.com/anomalyco/opencode), [Goose](https://github.com/aaif-goose/goose), [Pi](https://github.com/earendil-works/pi), or [Aider](https://github.com/Aider-AI/aider), installed by its own instructions. The built-in REPL needs no harness.
+- **One harness**: [OpenCode](https://github.com/anomalyco/opencode), [Goose](https://github.com/aaif-goose/goose), [Pi](https://github.com/earendil-works/pi), or [Aider](https://github.com/Aider-AI/aider), installed by its own instructions.
 - macOS is the tested platform. The shim itself is portable Python; the launchers are POSIX shell scripts.
 
 ### Step 1: Install muse-cli
@@ -187,7 +182,7 @@ cd muse-cli-bridge
 ./install.sh
 ```
 
-`install.sh` copies the bridge code to `~/.local/share/muse-cli-bridge` and the launchers (`muse-cli-bridge`, `muse-shim`, `opencode-muse`, `goose-muse`, `pi-muse`, `aider-muse`, `muse-cli-bridge-repl`) to `~/.local/bin`. Make sure `~/.local/bin` is on your `PATH`.
+`install.sh` copies the bridge code to `~/.local/share/muse-cli-bridge` and the launchers (`muse-cli-bridge`, `muse-shim`, `opencode-muse`, `goose-muse`, `pi-muse`, `aider-muse`) to `~/.local/bin`. Make sure `~/.local/bin` is on your `PATH`.
 
 ### Step 5: Start the bridge (the shim)
 
@@ -261,10 +256,8 @@ If the plain test passes but the tool test fails, see Troubleshooting.
 |---|---|
 | Bridge code (installed) | `~/.local/share/muse-cli-bridge/` (override with `MUSE_BRIDGE_HOME`) |
 | Launchers | `~/.local/bin/` |
-| Bridge state: shared thread id, effort level, shim log, REPL sessions | `~/.local/state/muse-cli-bridge/` |
+| Bridge state: shared thread id, effort level, shim log | `~/.local/state/muse-cli-bridge/` |
 | muse-cli login cookie and config (muse-cli's own, **secret**) | `~/.config/muse-cli/` |
-| REPL config and user context file | `~/.config/muse-cli-bridge/` (`config.json`, `MUSE-CLI-BRIDGE.md`) |
-| Per-project REPL context | `./.muse-cli-bridge.md` in your project (optional) |
 
 ## Quick start
 
@@ -273,7 +266,7 @@ Already have muse-cli installed and authenticated? Then:
 ```bash
 git clone https://github.com/RyanShook/muse-cli-bridge.git
 cd muse-cli-bridge && ./install.sh
-opencode-muse    # or: goose-muse / pi-muse / aider-muse / muse-cli-bridge-repl
+opencode-muse    # or: goose-muse / pi-muse / aider-muse
 ```
 
 The launcher starts the bridge on `http://127.0.0.1:8787`, and your harness is now connected to your personal Muse agent (endpoint model name: `muse-personal`), which can use the harness's tools on your computer.
@@ -290,15 +283,13 @@ The launcher starts the bridge on `http://127.0.0.1:8787`, and your harness is n
 | `MUSE_SHIM_LOCAL_TITLE` | `1` | Set to `0` to stop answering harness session-title calls locally |
 | API key in harness config | `dummy` | The shim ignores the key; harnesses require a non-empty value |
 
-REPL permission modes (in `~/.config/muse-cli-bridge/config.json`, see `harness/config.example.json`): `readonly` (no gated tools), `approve` (ask per gated call, with an allowlist), `yolo` (allow everything; use with care).
-
 ## Streaming
 
 `stream: true` is real streaming, not a fake chunked reply. The turn runs through `harness/muse_stream.py`, which subscribes to the gateway's delta events for the thread (via the muse_cli package used as a library) and forwards each text chunk as its own SSE chunk as it arrives. A reply that turns out to be a tool call is never streamed as text: it is buffered and delivered atomically as a standard `tool_calls` completion. If the delta stream stalls, the helper falls back to polling chat history. Details: [docs/streaming.md](docs/streaming.md).
 
 ## Tool calls
 
-The Muse agent has no native function-calling channel through muse-cli, so the bridge uses a prompt protocol: the shim sends the harness's tool list as a compact summary and instructs the agent to reply with exactly one fenced `muse-tool` JSON block to call a tool. The shim converts that block into an OpenAI `tool_calls` response, the harness executes the tool locally, and its result is rendered back into the conversation (capped at 8,000 characters per result). One tool call per reply. If the agent emits a malformed block in the built-in REPL, the REPL replies with a format-error correction and retries inside the round limit.
+The Muse agent has no native function-calling channel through muse-cli, so the bridge uses a prompt protocol: the shim sends the harness's tool list as a compact summary and instructs the agent to reply with exactly one fenced `muse-tool` JSON block to call a tool. The shim converts that block into an OpenAI `tool_calls` response, the harness executes the tool locally, and its result is rendered back into the conversation (capped at 8,000 characters per result). One tool call per reply. If the agent emits a malformed block, the shim passes it through as plain text rather than inventing a call.
 
 ## FAQ
 
@@ -308,11 +299,11 @@ There is no official Muse CLI from Meta. There are two unofficial community tool
 
 ### Can I use Muse in my terminal?
 
-Yes, that is exactly what this bridge is for. Either run one of the tested terminal harnesses (OpenCode, Goose, Pi, Aider) through the launchers, or use the built-in terminal REPL (`muse-cli-bridge-repl`). Setup takes the eight steps under Install above.
+Yes, that is exactly what this bridge is for. Run one of the tested terminal harnesses (OpenCode, Goose, Pi, Aider) through the launchers. Setup takes the eight steps under Install above.
 
 ### Can I use my Muse assistant in the terminal?
 
-Yes. That is the point of this project: your personal Muse agent, your Muse assistant from muse.ai, working in your CLI instead of only in the web app and the Muse apps. You use it through a terminal harness such as OpenCode or Goose, or through the built-in REPL, and it can use that harness's tools on your own computer while it works.
+Yes. That is the point of this project: your personal Muse agent, your Muse assistant from muse.ai, working in your CLI instead of only in the web app and the Muse apps. You use it through a terminal harness such as OpenCode or Goose, and it can use that harness's tools on your own computer while it works.
 
 ### Does Muse keep its memory and context in the CLI?
 
@@ -320,7 +311,7 @@ Yes, in the way that matters: your turns go to your actual personal Muse agent, 
 
 ### Can my Muse agent use my computer, run commands, and edit files?
 
-Yes, through the harness. The harness runs on your own machine and offers the agent its local tools: shell commands, file read, write and edit, search, and process and system info. The agent asks for a tool, the harness runs it locally and returns the result, and the loop continues until the task is done. Access is under your control: the built-in REPL gates sensitive calls with `readonly`, `approve`, and `yolo` permission modes, and the external harnesses apply their own tool-approval settings. This is local tool access on your computer, not Meta's official computer-use product.
+Yes, through the harness. The harness runs on your own machine and offers the agent its local tools: shell commands, file read, write and edit, search, and process and system info. The agent asks for a tool, the harness runs it locally and returns the result, and the loop continues until the task is done. Access is under your control: each harness applies its own tool-approval settings, so you decide which local calls need your approval. This is local tool access on your computer, not Meta's official computer-use product.
 
 ### Is this just an API wrapper, a pipe to a model?
 
@@ -340,7 +331,7 @@ No. It is not official, and it depends on unofficial, reverse-engineered, unvers
 
 ### What can I use muse-cli-bridge with?
 
-Tested: OpenCode, Pi, Goose, and Aider, plus the built-in terminal REPL. Should work, not tested here: any other client that accepts a custom OpenAI-compatible base URL and model name, pointed at `http://127.0.0.1:8787/v1` with model `muse-personal`. Gemini CLI is the exception: it has no OpenAI-endpoint setting and only worked through a separate extra bridge in trials.
+Tested: OpenCode, Pi, Goose, and Aider. Should work, not tested here: any other client that accepts a custom OpenAI-compatible base URL and model name, pointed at `http://127.0.0.1:8787/v1` with model `muse-personal`. Gemini CLI is the exception: it has no OpenAI-endpoint setting and only worked through a separate extra bridge in trials.
 
 ### Why is it slower than a normal model API?
 
