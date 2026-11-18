@@ -7,8 +7,8 @@
 # provider key is a dummy, the only real auth is muse-cli's, inside the shim.
 # The native OpenCode v2 config declares a custom OpenAI-compatible provider
 # (@opencode/ai/providers/openai-compatible) pointing at the shim: direct
-# attach, no bridge. --standalone gives each invocation a private server so
-# the isolated environment is always the one in force.
+# attach to the shim, no extra adapter. --standalone gives each invocation
+# a private server so the isolated environment is always the one in force.
 #
 # Usage:
 #   opencode-muse                      # interactive TUI

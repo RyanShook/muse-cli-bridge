@@ -4,12 +4,13 @@
 muse-cli (nikships/muse-cli, pinned 0.3.14, NOT bundled here) is the transport:
 it reaches your personal Muse agent, in a real side chat, on your Muse
 plan, synchronously via `muse-cli send --wait`. It is not a harness.
-This wrapper is the harness: it samples Mac context (sysinfo/cwd/git, plus
-user/project context files) and sends it as an opening packet, runs a
-prompt-mediated local tool loop (the agent replies with a fenced
-```muse-tool JSON block; this process executes it on the Mac behind
-permission gates and returns the result with the next send), and keeps a
-JSONL transcript that `--resume` can reopen. Stdlib only.
+This wrapper is the harness: it samples this machine's context
+(sysinfo/cwd/git, plus user/project context files) and sends it as an
+opening packet, runs a prompt-mediated local tool loop (the agent replies
+with a fenced ```muse-tool JSON block; this process executes it on this
+machine behind permission gates and returns the result with the next
+send), and keeps a JSONL transcript that `--resume` can reopen. Stdlib
+only. (The tested platform is macOS, so user-facing text says "Mac".)
 
 v1.8: prompt-text effort control (/effort in the REPL or as a one-shot
   command writes the shared ~/.local/state/muse-cli-bridge/effort.json that

@@ -1,13 +1,13 @@
 #!/bin/zsh
-# pi-muse — run Pi (Mario Zechner's pi coding agent, unmodified) against
-# your personal Muse agent through the local muse-shim (port 8787).
+# pi-muse — run Pi (the Pi coding agent, unmodified) against your
+# personal Muse agent through the local muse-shim (port 8787).
 #
 # Isolation: PI_CODING_AGENT_DIR points at ~/.local/share/muse-pi/agent, so
 # your real ~/.pi is never read or written by these sessions. The custom
 # provider lives in that directory's models.json (written on first run):
 # an OpenAI-compatible provider ("openai-completions") pointing at the shim
 # with a dummy key; the only real auth is muse-cli's, inside the shim.
-# Direct attach, no bridge.
+# Direct attach to the shim, no extra adapter.
 #
 # Usage:
 #   pi-muse                 # interactive TUI

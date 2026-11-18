@@ -2,9 +2,13 @@
 
 > Unofficial community project. Not affiliated with, endorsed by, or supported by Meta. Not an official Muse API or CLI; built on the unofficial, reverse-engineered muse-cli transport, whose unversioned internal interfaces may break.
 
+## The point: an agent, not a pipe
+
+A model API is a pipe to a model: stateless, no memory of you, no tools unless you build them. This stack is built the other way around. The thinking end is your personal Muse agent, the same agent you talk to at muse.ai, replying in a real Muse thread with the memory and personal context it brings to your Muse chats. The working end is a harness on your own computer, which lends that agent its local tools (shell, files, search, processes) and runs them locally, under your permission gates. The bridge in the middle only translates between the two; what you end up with is your Muse assistant, with its context, doing real work on your machine from your CLI.
+
 ## The stack
 
-1. **Harness** (OpenCode, Goose, Pi, Aider, or the built-in REPL) runs locally and owns the tools: shell, files, editors. It thinks it is talking to an OpenAI-compatible model endpoint.
+1. **Harness** (OpenCode, Goose, Pi, Aider, or the built-in REPL) runs locally and owns the tools: shell, files, editors, executed on your computer under the harness's (or the REPL's) permission gates. It thinks it is talking to an OpenAI-compatible model endpoint.
 2. **muse-shim** (`harness/muse_shim.py`) is a standard-library Python HTTP server on `127.0.0.1:8787` exposing `GET /v1/models` and `POST /v1/chat/completions` for the single model `muse-personal`.
 3. **muse-cli** is the transport: the shim runs `muse-cli send --wait --thread <id>` for non-streaming turns, and `harness/muse_stream.py` (which imports the muse_cli package) for streaming turns.
 4. **Your personal Muse agent** receives the turn as a message in one persistent side chat on muse.ai and replies in that chat.

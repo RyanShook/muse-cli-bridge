@@ -3,8 +3,10 @@
 
 Purpose : most open-source harnesses accept
 a custom OpenAI-compatible endpoint with zero code changes. This shim lets
-Goose, OpenCode, Hermes, Cline, Continue, smolagents and friends run
-UNMODIFIED against your personal Muse agent:
+a harness run UNMODIFIED against your personal Muse agent (tested end to
+end with OpenCode, Goose, Pi, and Aider; other OpenAI-compatible clients,
+for example Hermes, Cline, Continue, and smolagents, are in the same class
+and should work the same way):
 
     harness --(POST /v1/chat/completions)--> muse-shim (this file, localhost)
       --(muse-cli send --wait --thread <the one shim thread>)--> personal Muse

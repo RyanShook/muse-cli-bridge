@@ -21,3 +21,12 @@ nohup.out
 # Python noise
 __pycache__/
 *.pyc
+*.pyo
+
+# OS, editor, and temp noise
+.DS_Store
+*~
+*.bak
+*.swp
+*.tmp
+*.orig

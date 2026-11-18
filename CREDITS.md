@@ -32,4 +32,4 @@ Trial details and versions are in [docs/compatible-harnesses.md](docs/compatible
 
 ## Project origin
 
-muse-cli-bridge grew out of a simple need: using a personal Muse agent, with its own memory and context, as the model inside ordinary terminal coding harnesses, instead of a stateless model API key. It is maintained as a community tool for anyone with the same need.
+muse-cli-bridge grew out of a simple need: bringing a personal Muse agent, with its own memory and context, into ordinary terminal coding harnesses so it can do real work on your own computer, instead of settling for a stateless model API key. It is maintained as a community tool for anyone with the same need.
