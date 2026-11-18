@@ -1,0 +1,47 @@
+NOTICE — muse-cli-bridge
+
+UNOFFICIAL PROJECT
+------------------
+Unofficial community project. Not affiliated with, endorsed by, or
+supported by Meta. Muse is a product of Meta; this bridge is an
+independent open-source tool built on the unofficial muse-cli client.
+
+muse-cli-bridge is not an official Muse API and not an official Muse
+CLI. It depends on unofficial, reverse-engineered, unversioned internal
+interfaces of muse.ai (through muse-cli) that can change or break at any
+time without notice. Latency is chat-paced: a reply takes as long as a
+chat reply takes, not as long as a conventional model API call.
+
+COPYRIGHT
+---------
+muse-cli-bridge is Copyright (c) 2026 RyanShook, released under the MIT
+License (see LICENSE).
+
+THIRD-PARTY CREDIT
+------------------
+This project is built on, and would not exist without, these independent
+projects. Credit for them belongs to their own authors and maintainers;
+nothing here implies they endorse this project.
+
+1. muse-cli, by nikships — https://github.com/nikships/muse-cli
+   The transport: an unofficial command-line client for a personal
+   muse.ai agent (HTTPS auth with browser cookies, then an encrypted
+   Noise-XX WebSocket to the agent). MIT License,
+   Copyright (c) 2026 Nik Ships. muse-cli is a dependency installed
+   separately; it is not bundled in this repository. Its license text
+   is reproduced in third_party/LICENSE-muse-cli.txt, and its copyright
+   notice is preserved here as the MIT License requires for substantial
+   portions and derivative documentation.
+
+2. Muse, by Meta — https://muse.ai
+   The product and service this bridge connects to. "Muse" is used
+   descriptively only, to name the service the bridge talks to.
+
+3. The agent harnesses this bridge works with, each its own project:
+   - OpenCode — https://github.com/anomalyco/opencode (MIT)
+   - Goose — https://github.com/aaif-goose/goose (Apache-2.0;
+     founded by Block, now stewarded by the Agentic AI Foundation)
+   - Pi — https://github.com/earendil-works/pi (MIT)
+   - Aider — https://github.com/Aider-AI/aider (Apache-2.0)
+   None of these projects is bundled here; the launchers in harness/
+   only configure the harness you install yourself.
