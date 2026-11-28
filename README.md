@@ -4,6 +4,16 @@
 >
 > This is **not an official Muse API and not an official Muse CLI**. It depends on unofficial, reverse-engineered, unversioned internal interfaces of muse.ai that may break at any time. Latency is chat-paced, not API-paced.
 
+## What is muse-cli-bridge?
+
+**muse-cli-bridge is an unofficial localhost bridge that connects your personal Muse agent, the Muse assistant you use at muse.ai, to terminal coding harnesses such as OpenCode, Goose, Pi, and Aider, through the unofficial muse-cli client.** It's Muse in your terminal leveraging the harness you prefer: the harness is the unique piece that makes it possible, exposing your agent as an OpenAI-compatible endpoint (model `muse-personal`) so the agent can answer with its memory and context and use the harness's tools on your own computer.
+
+> **TL;DR:** muse-cli-bridge is an unofficial, open-source bridge (not affiliated with Meta) that puts your personal Muse agent from muse.ai into your CLI, with its memory, context, and tool calling. It runs a local OpenAI-compatible shim on `http://127.0.0.1:8787/v1`, built on muse-cli, that OpenCode, Goose, Pi, Aider, and other OpenAI-compatible clients and editors can point at. You need a Muse account, muse-cli authenticated with your own Muse login, Python 3.10+, and one harness. No Tailscale, VPN, extra server, or port forwarding is needed: everything runs on your own computer, and the only network connection is muse-cli signing in to muse.ai.
+
+![Terminal window showing a real muse-cli-bridge install: install.sh completes, the muse-shim starts listening on http://127.0.0.1:8787/v1 with model muse-personal, and curl checks return the muse-personal model list and a healthy status](docs/images/terminal-bridge.png)
+
+*The bridge running locally: install, shim start, and the two checks from the Install section below. Terminal output rendered from a real install session for legibility (paths shortened to `~/`); it is a rendered example, not a photograph of a live session.*
+
 **muse-cli-bridge brings your personal Muse agent, your Muse assistant from muse.ai, into your CLI, with its memory and context, and gives it hands on your own computer.** This is not plugging a raw model into your terminal. The same personal Muse agent you talk to at muse.ai does the thinking, in a real Muse thread, and a local harness (OpenCode, Goose, Pi, or Aider) gives that agent tools on your own machine: shell commands, file read/write/edit, search, and process and system info, executed locally under your permission gates. Your Muse personal assistant, in the terminal, able to actually do the work, not just chat about it.
 
 Under the hood it is a localhost OpenAI-compatible API shim, bridge, and gateway built on [muse-cli](https://github.com/nikships/muse-cli): any terminal CLI, coding agent, or AI harness that accepts a custom OpenAI-compatible base URL can point at `http://127.0.0.1:8787/v1`, choose the model `muse-personal`, and reach your agent through it. Streaming, tool calls, and ready-made launchers for OpenCode, Goose, Pi, and Aider are included.
@@ -12,6 +22,7 @@ Author and maintainer: **RyanShook**. License: MIT. Credits: see [CREDITS.md](CR
 
 ## Contents
 
+- [What is muse-cli-bridge?](#what-is-muse-cli-bridge)
 - [Not just a pipe: your Muse agent, with its context, working on your computer](#not-just-a-pipe-your-muse-agent-with-its-context-working-on-your-computer)
 - [How it works](#how-it-works)
 - [Compatible harnesses](#compatible-harnesses)
@@ -131,6 +142,8 @@ Key design points:
 More detail: [docs/how-it-works.md](docs/how-it-works.md).
 
 ## Install
+
+Prefer to delegate? [SETUP-PROMPT.md](SETUP-PROMPT.md) is a copy-paste prompt that lets your own Muse agent run this whole setup for you, with the same steps and the credential guardrails spelled out.
 
 ### Prerequisites
 
@@ -293,6 +306,10 @@ The Muse agent has no native function-calling channel through muse-cli, so the b
 
 ## FAQ
 
+### What is muse-cli-bridge?
+
+An unofficial, open-source bridge that connects your personal Muse agent from muse.ai to terminal coding harnesses (OpenCode, Goose, Pi, Aider) through muse-cli. It runs a localhost OpenAI-compatible shim (model `muse-personal`) so your agent, with its memory and context, can work in your CLI and use the harness's tools on your computer. See [What is muse-cli-bridge?](#what-is-muse-cli-bridge) at the top of this page.
+
 ### Is there a Muse CLI?
 
 There is no official Muse CLI from Meta. There are two unofficial community tools: [muse-cli](https://github.com/nikships/muse-cli), a command-line client for a personal muse.ai agent, and this project, muse-cli-bridge, which builds on muse-cli to make Muse usable inside other tools. Muse Code is a different Meta product and is not this agent.
@@ -304,6 +321,18 @@ Yes, that is exactly what this bridge is for. Run one of the tested terminal har
 ### Can I use my Muse assistant in the terminal?
 
 Yes. That is the point of this project: your personal Muse agent, your Muse assistant from muse.ai, working in your CLI instead of only in the web app and the Muse apps. You use it through a terminal harness such as OpenCode or Goose, and it can use that harness's tools on your own computer while it works.
+
+### What do I need to use it?
+
+Four things: a Muse account with a personal agent at muse.ai; muse-cli (pinned to the tested version 0.3.14) authenticated with your own Muse login; Python 3.10 or newer; and one harness (OpenCode, Goose, Pi, or Aider) installed by its own instructions. macOS is the tested platform. Full steps: [Install](#install).
+
+### How do I install it?
+
+Follow the eight steps under [Install](#install): install muse-cli, authenticate it with your own muse.ai login, verify it answers on its own, clone this repo and run `./install.sh`, start the shim with `muse-shim`, and launch your harness (for example `opencode-muse`). In a hurry, the [Quick start](#quick-start) condenses it to three commands once muse-cli is authenticated. Or let your agent do it: see the next question.
+
+### Can my own Muse agent set it up for me?
+
+Yes: give it [SETUP-PROMPT.md](SETUP-PROMPT.md). That file is a copy-paste prompt for your own Muse agent containing the same install and configuration steps as this README, the harness options (OpenCode default, then Pi, then Goose, Aider as a pair editor), the verification tests, and the credential guardrails: the muse.ai login is your step, and no agent should ever ask you to paste a password or cookie into a chat.
 
 ### Does Muse keep its memory and context in the CLI?
 
@@ -317,9 +346,21 @@ Yes, through the harness. The harness runs on your own machine and offers the ag
 
 No. A pipe to a model gives you a stateless endpoint that knows nothing about you. This bridge connects a harness to an agent: your personal Muse agent, with its memory and context, replying in a real Muse thread, and able to act on your computer through the harness's tools. The OpenAI-compatible API shape is only how the harness and the bridge talk to each other; what is on the other end is your agent, not a raw model.
 
+### How is it different from Muse?
+
+Muse is Meta's own terminal product for its separate coding system; it does not reach your personal muse.ai agent. muse-cli-bridge is an unofficial community bridge whose whole point is the opposite: it brings your actual personal Muse agent, with its memory and context, into third-party harnesses such as OpenCode, Goose, Pi, and Aider. See also [Alternatives and comparison](#alternatives-and-comparison).
+
+### Do I need Tailscale or a VPN?
+
+No. Everything runs on your own computer: the harness, the shim (localhost only, port 8787), and muse-cli. The only network connection is muse-cli signing in to muse.ai, the same as using Muse in a browser. No Tailscale, no VPN, no extra server, and no port forwarding are involved in using the bridge.
+
 ### Does Muse have an API?
 
 Muse does not offer a public, official model API for your personal agent. This bridge exposes a local, OpenAI-compatible API surface (`http://127.0.0.1:8787/v1`) in front of your own agent by building on muse-cli's unofficial, reverse-engineered access to muse.ai's internal gateway. It only works with your own logged-in agent.
+
+### Is it official?
+
+No. muse-cli-bridge is an unofficial community project. It is not an official Muse API or CLI, and it is not affiliated with, endorsed by, or supported by Meta.
 
 ### Is this affiliated with Meta?
 
@@ -329,9 +370,9 @@ No. Unofficial community project. Not affiliated with, endorsed by, or supported
 
 No. It is not official, and it depends on unofficial, reverse-engineered, unversioned interfaces that may break without notice. If Meta ships an official API or CLI for personal Muse agents, prefer it.
 
-### What can I use muse-cli-bridge with?
+### What can I use muse-cli-bridge with? Which harnesses and editors work with it?
 
-Tested: OpenCode, Pi, Goose, and Aider. Should work, not tested here: any other client that accepts a custom OpenAI-compatible base URL and model name, pointed at `http://127.0.0.1:8787/v1` with model `muse-personal`. Gemini CLI is the exception: it has no OpenAI-endpoint setting and only worked through a separate extra bridge in trials.
+Tested harnesses: OpenCode, Pi, Goose, and Aider. Should work, not tested here: any other harness, client, or code editor that accepts a custom OpenAI-compatible base URL and model name, pointed at `http://127.0.0.1:8787/v1` with model `muse-personal`; that is also how you use the bridge from a favorite code editor rather than a terminal. Gemini CLI is the exception: it has no OpenAI-endpoint setting and only worked through a separate extra bridge in trials.
 
 ### Why is it slower than a normal model API?
 

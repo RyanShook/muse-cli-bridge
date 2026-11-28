@@ -2,15 +2,25 @@
 
 ## GitHub repo description (under 350 characters)
 
-Unofficial: bring your personal Muse agent, your Muse assistant from muse.ai, into your CLI with its memory and context, doing real work on your computer through OpenCode, Goose, Pi, or Aider. Built on muse-cli; not a raw model pipe. Not affiliated with Meta.
+Unofficial: use your Muse personal agent, your Muse assistant from muse.ai, in your terminal or code editor, in OpenCode, Goose, Pi, or Aider. A localhost OpenAI-compatible bridge and Muse CLI harness on muse-cli, with tool calling and full context. Not affiliated with Meta.
 
-(259 characters)
+(275 characters)
 
 ## GitHub topics (20)
 
-muse, muse-ai, muse-cli, meta-ai, personal-ai, personal-assistant, ai-agent, opencode, goose, aider, openai-compatible, coding-agent, ai-coding, cli, terminal, computer-use, bridge, shim, python, pi
+muse, muse-ai, muse-agent, muse-assistant, muse-cli, meta-ai, personal-agent, personal-assistant, ai-agent, coding-agent, opencode, goose, aider, pi, openai-compatible, cli, terminal, computer-use, bridge, python
 
-## About / social preview text
+## Social preview image
+
+Prepared: [docs/images/social-preview.png](docs/images/social-preview.png)
+(1280x640, derived from the README terminal image). GitHub does not
+offer an API for the social preview image; it must be uploaded by the
+repo owner in the web UI: **Settings → General → Social preview →
+Edit → Upload an image**, choosing `docs/images/social-preview.png`
+from a local checkout. Until that manual step is done, link shares
+fall back to the default GitHub preview.
+
+## About text
 
 Unofficial community project. Not affiliated with, endorsed by, or supported by Meta.
 
@@ -28,3 +38,4 @@ Leave blank (no project site), or set to the muse-cli project this builds on: ht
 - Description and topics: as above
 - Default branch: main
 - Issues: on. Wiki and Projects: off (docs live in the repo)
+- Social preview: manual upload by the owner (see above)
