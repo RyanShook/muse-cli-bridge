@@ -30,3 +30,6 @@ __pycache__/
 *.swp
 *.tmp
 *.orig
+
+# Complete-log standard: runtime logs are never committed.
+logs/
